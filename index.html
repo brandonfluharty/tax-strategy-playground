@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax Strategy Playground · The Purposeful Performer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --dark: #000F22;
+    --dark-2: #0A1A2C;
+    --dark-3: #1E2A3C;
+    --gold: #FFD81D;
+    --gold-soft: rgba(255, 216, 29, 0.12);
+    --floral: #F4F0EA;
+    --white: #FFFFFF;
+    --muted: #AAB3BD;
+    --green: #22C55E;
+    --red: #EF4444;
+    --orange: #F59E0B;
+    --purple: #A855F7;
+    --blue: #3B82F6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+    background: var(--dark); color: var(--floral);
+    line-height: 1.6; font-size: 15px;
+  }
+
+  .hero {
+    padding: 44px 32px 36px; text-align: center;
+    background: linear-gradient(135deg, var(--dark) 0%, #0D1F35 55%, var(--dark) 100%);
+    border-bottom: 1px solid var(--dark-3);
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 44px); font-weight: 800;
+    color: var(--white); letter-spacing: -0.02em; line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .hero h1 .accent { color: var(--gold); }
+  .hero .eyebrow {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  .hero .subhead {
+    font-size: clamp(14px, 1.6vw, 17px); color: var(--muted);
+    max-width: 820px; margin: 0 auto;
+  }
+
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0,15,34,0.96); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--dark-3);
+    padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto;
+    scrollbar-width: thin; scrollbar-color: var(--dark-3) transparent;
+  }
+  .nav::-webkit-scrollbar { height: 6px; }
+  .nav::-webkit-scrollbar-thumb { background: var(--dark-3); border-radius: 3px; }
+  .nav button {
+    flex-shrink: 0; padding: 9px 14px; font-family: inherit; font-weight: 700;
+    font-size: 12.5px; color: var(--muted); background: transparent;
+    border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .nav button:hover { color: var(--white); background: var(--dark-2); }
+  .nav button.active {
+    color: var(--dark); background: var(--gold); border-color: var(--gold);
+  }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  section.panel { display: none; animation: fadeIn 0.25s ease; }
+  section.panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .panel-header { margin-bottom: 22px; }
+  .panel-header h2 {
+    font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: var(--white);
+    letter-spacing: -0.015em; line-height: 1.2; margin-bottom: 8px;
+  }
+  .panel-header h2 .accent { color: var(--gold); }
+  .panel-header p { color: var(--muted); font-size: 14.5px; max-width: 820px; }
+
+  .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
+  .grid.wide-inputs { grid-template-columns: 420px 1fr; }
+  .grid.single { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 22px;
+  }
+  .card h3 {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  .card h4 {
+    font-size: 10.5px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin: 16px 0 10px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--floral); margin-bottom: 6px; font-weight: 600;
+  }
+  .field label .val {
+    color: var(--gold); font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 6px;
+    background: var(--dark-3); border-radius: 3px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--gold); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(255,216,29,0.2);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; background: var(--gold);
+    border-radius: 50%; cursor: pointer; border: none;
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%; padding: 8px 10px; background: var(--dark);
+    border: 1px solid var(--dark-3); border-radius: 6px;
+    color: var(--white); font-family: inherit; font-size: 13px;
+  }
+
+  .toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .toggle-row button {
+    flex: 1; min-width: 80px; padding: 8px 10px; background: var(--dark-3);
+    color: var(--floral); border: 1px solid var(--dark-3); border-radius: 6px;
+    font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .toggle-row button:hover { border-color: var(--gold); color: var(--white); }
+  .toggle-row button.on {
+    background: var(--gold); color: var(--dark); border-color: var(--gold);
+  }
+
+  .chart-wrap {
+    position: relative; min-height: 320px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 12px; padding: 18px;
+  }
+
+  .metrics {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-top: 18px;
+  }
+  .metric {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px;
+  }
+  .metric .label {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+  }
+  .metric .value {
+    font-size: 22px; font-weight: 800; color: var(--white);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric.hero-metric .value { color: var(--gold); font-size: 28px; }
+  .metric.positive .value { color: var(--green); }
+  .metric.negative .value { color: var(--red); }
+  .metric.warning .value { color: var(--orange); }
+
+  .callout {
+    margin-top: 18px; padding: 16px 18px; border-radius: 10px;
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    color: var(--floral); font-size: 14px; line-height: 1.6;
+  }
+  .callout.green { background: rgba(34,197,94,0.08); border-left-color: var(--green); }
+  .callout.red { background: rgba(239,68,68,0.08); border-left-color: var(--red); }
+  .callout.orange { background: rgba(245,158,11,0.08); border-left-color: var(--orange); }
+  .callout strong { color: var(--white); }
+
+  .mkt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mkt-table th, .mkt-table td {
+    padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--dark-3);
+  }
+  .mkt-table th {
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; background: var(--dark-3);
+  }
+  .mkt-table td { color: var(--floral); }
+  .mkt-table td strong { color: var(--white); }
+  .mkt-table tbody tr:hover { background: rgba(255,216,29,0.03); }
+  .signal-pill {
+    display: inline-block; padding: 3px 9px; border-radius: 10px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .signal-pill.green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .signal-pill.orange { background: rgba(245,158,11,0.15); color: var(--orange); }
+  .signal-pill.blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .signal-pill.gold { background: rgba(255,216,29,0.18); color: var(--gold); }
+
+  /* Twin */
+  .twin-wrap {
+    display: grid; grid-template-columns: 320px 1fr; gap: 24px;
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 14px; padding: 24px;
+  }
+  .twin-intro { padding: 10px 0; }
+  .twin-avatar {
+    width: 120px; height: 120px; border-radius: 50%; overflow: hidden;
+    border: 2px solid var(--gold); margin-bottom: 16px;
+  }
+  .twin-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .twin-intro h3 {
+    font-size: 17px; color: var(--white); font-weight: 800;
+    margin-bottom: 10px; letter-spacing: -0.01em;
+  }
+  .twin-intro p { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+  .twin-intro .scope-note {
+    background: var(--gold-soft); border-left: 3px solid var(--gold);
+    padding: 10px 12px; border-radius: 6px; margin-top: 12px;
+    font-size: 12.5px; color: var(--floral);
+  }
+  .twin-intro .scope-note strong { color: var(--gold); }
+  .chat-card {
+    background: var(--dark); border: 1px solid var(--dark-3);
+    border-radius: 10px; display: flex; flex-direction: column;
+    min-height: 500px;
+  }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 18px; max-height: 420px; }
+  .msg {
+    padding: 12px 14px; border-radius: 10px; margin-bottom: 10px;
+    font-size: 14px; line-height: 1.6;
+  }
+  .msg.twin { background: var(--dark-2); border-left: 3px solid var(--gold); color: var(--floral); }
+  .msg.twin strong { color: var(--white); }
+  .msg.user {
+    background: var(--dark-3); border-right: 3px solid var(--floral);
+    color: var(--white); margin-left: 40px; text-align: right;
+  }
+  .msg .msg-meta {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 6px;
+  }
+  .suggested {
+    padding: 14px 18px; border-top: 1px solid var(--dark-3);
+    display: flex; flex-wrap: wrap; gap: 8px; background: rgba(0,0,0,0.2);
+  }
+  .suggested button {
+    padding: 7px 12px; background: var(--dark-3); border: 1px solid transparent;
+    color: var(--floral); border-radius: 6px; font-family: inherit;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  }
+  .suggested button:hover { background: var(--gold-soft); border-color: var(--gold); color: var(--white); }
+  .claude-cta {
+    padding: 14px 18px; display: flex; align-items: center;
+    justify-content: space-between; background: linear-gradient(90deg, rgba(255,216,29,0.05) 0%, transparent 100%);
+    border-top: 1px solid var(--dark-3); gap: 14px; flex-wrap: wrap;
+  }
+  .claude-cta .txt { font-size: 12.5px; color: var(--floral); flex: 1; }
+  .claude-cta .txt strong { color: var(--white); }
+  .claude-cta a {
+    padding: 8px 14px; background: var(--gold); color: var(--dark);
+    font-weight: 800; font-size: 12px; border-radius: 6px;
+    text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .chat-input { display: flex; padding: 14px 18px; border-top: 1px solid var(--dark-3); gap: 10px; }
+  .chat-input input {
+    flex: 1; padding: 10px 14px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 8px;
+    color: var(--white); font-family: inherit; font-size: 13.5px; outline: none;
+  }
+  .chat-input input:focus { border-color: var(--gold); }
+  .chat-input button {
+    padding: 10px 18px; background: var(--gold); color: var(--dark);
+    font-family: inherit; font-weight: 800; font-size: 12px;
+    border: none; border-radius: 8px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* Decision tree */
+  .decision-tree { display: grid; gap: 14px; }
+  .dt-node {
+    padding: 20px; border-radius: 12px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); position: relative;
+  }
+  .dt-node.start { border-left: 4px solid var(--gold); }
+  .dt-node.path { border-left: 4px solid var(--blue); }
+  .dt-node.decision { border-left: 4px solid var(--orange); }
+  .dt-node.leaf { border-left: 4px solid var(--green); }
+  .dt-node.leaf-wait { border-left: 4px solid var(--orange); }
+  .dt-node .dt-label {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 6px;
+  }
+  .dt-node h4 {
+    font-size: 16px; color: var(--white); font-weight: 800;
+    margin-bottom: 8px; text-transform: none; letter-spacing: 0;
+  }
+  .dt-node p { font-size: 13.5px; color: var(--floral); margin-bottom: 10px; }
+  .dt-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .dt-btn {
+    padding: 10px 14px; background: var(--dark-3); border: 1px solid var(--dark-3);
+    color: var(--floral); font-family: inherit; font-weight: 700; font-size: 12.5px;
+    border-radius: 8px; cursor: pointer; transition: all 0.15s; text-align: left;
+  }
+  .dt-btn:hover { border-color: var(--gold); color: var(--white); background: var(--gold-soft); }
+
+  /* Checklist */
+  .checklist-group { margin-bottom: 24px; }
+  .checklist-group .group-title {
+    font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 12px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--dark-3);
+  }
+  .checklist-item {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 14px;
+    align-items: flex-start; cursor: pointer; transition: all 0.15s;
+  }
+  .checklist-item:hover { border-color: var(--gold); }
+  .checklist-item.done { background: rgba(34,197,94,0.07); border-color: rgba(34,197,94,0.3); }
+  .checklist-item.done .ci-title { text-decoration: line-through; color: var(--muted); }
+  .checklist-item .ci-box {
+    width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--dark-3);
+    background: var(--dark); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: var(--dark); margin-top: 2px;
+  }
+  .checklist-item.done .ci-box { background: var(--green); border-color: var(--green); color: var(--white); }
+  .checklist-item .ci-title { font-weight: 700; font-size: 14.5px; color: var(--white); margin-bottom: 4px; }
+  .checklist-item .ci-detail { font-size: 13px; color: var(--floral); line-height: 1.6; }
+  .checklist-item .ci-time {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; white-space: nowrap;
+  }
+  .progress-bar {
+    width: 100%; height: 10px; background: var(--dark-3); border-radius: 5px;
+    overflow: hidden; margin: 16px 0;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), #FFE25A);
+    border-radius: 5px; transition: width 0.3s ease;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 6px;
+  }
+  .progress-label strong { color: var(--gold); font-size: 14px; }
+
+  /* Entity comparison */
+  .entity-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .entity-card {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 18px; transition: all 0.15s;
+  }
+  .entity-card.recommended {
+    border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold);
+    background: linear-gradient(160deg, var(--dark-2), rgba(255,216,29,0.04));
+  }
+  .entity-card .ec-badge {
+    display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-weight: 800; padding: 4px 8px; border-radius: 5px; margin-bottom: 10px;
+    background: var(--gold); color: var(--dark);
+  }
+  .entity-card .ec-name {
+    font-size: 17px; font-weight: 800; color: var(--white); margin-bottom: 6px;
+  }
+  .entity-card .ec-tagline { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .entity-card .ec-row {
+    display: grid; grid-template-columns: 90px 1fr; gap: 10px;
+    padding: 8px 0; border-top: 1px solid var(--dark-3); font-size: 12.5px;
+  }
+  .entity-card .ec-row .k {
+    color: var(--gold); font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; font-size: 10.5px;
+  }
+  .entity-card .ec-row .v { color: var(--floral); }
+
+  /* Roadmap */
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 8px; }
+  .road-step {
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.15s;
+    position: relative;
+  }
+  .road-step:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .road-step.open { border-color: var(--gold); }
+  .road-step .rs-num {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--gold);
+    color: var(--dark); font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+  }
+  .road-step .rs-week {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 800; margin-bottom: 4px;
+  }
+  .road-step .rs-title { font-size: 15px; font-weight: 800; color: var(--white); margin-bottom: 8px; line-height: 1.3; }
+  .road-step .rs-detail { font-size: 12.5px; color: var(--floral); line-height: 1.6; display: none; }
+  .road-step.open .rs-detail { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dark-3); }
+
+  /* Deductions */
+  .deduction-row {
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 14px;
+    background: var(--dark-2); border: 1px solid var(--dark-3);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    align-items: center; cursor: pointer; transition: all 0.15s;
+  }
+  .deduction-row:hover { border-color: var(--gold); }
+  .deduction-row.on { background: rgba(255,216,29,0.06); border-color: var(--gold); }
+  .deduction-row .dr-box {
+    width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--dark-3);
+    background: var(--dark); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: var(--dark);
+  }
+  .deduction-row.on .dr-box { background: var(--gold); border-color: var(--gold); color: var(--dark); }
+  .deduction-row .dr-name { font-weight: 700; font-size: 14px; color: var(--white); margin-bottom: 2px; }
+  .deduction-row .dr-note { font-size: 12px; color: var(--muted); }
+  .deduction-row .dr-amount { font-size: 16px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  footer {
+    margin-top: 40px; padding: 24px; text-align: center;
+    background: var(--dark-2); border-top: 1px solid var(--dark-3);
+    font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  footer strong { color: var(--gold); }
+
+  .disclaimer {
+    margin-top: 24px; padding: 16px 20px; background: var(--dark-2);
+    border: 1px solid var(--dark-3); border-radius: 10px;
+    font-size: 12px; color: var(--muted); line-height: 1.7;
+  }
+  .disclaimer strong { color: var(--floral); }
+
+  @media (max-width: 900px) {
+    .grid, .grid.wide-inputs { grid-template-columns: 1fr; gap: 16px; }
+    .twin-wrap { grid-template-columns: 1fr; }
+    .twin-avatar { width: 80px; height: 80px; }
+  }
+  @media (max-width: 700px) {
+    .mkt-table { font-size: 11.5px; }
+    .mkt-table th, .mkt-table td { padding: 8px 6px; }
+    .checklist-item, .deduction-row { grid-template-columns: 28px 1fr; }
+    .checklist-item .ci-time { grid-column: 2; margin-top: 4px; }
+    .deduction-row .dr-amount { grid-column: 2; margin-top: 4px; }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: 28px 18px 22px; }
+    main { padding: 20px 14px 32px; }
+    .card { padding: 16px; }
+    .chart-wrap { padding: 12px; min-height: 280px; }
+  }
+  @media (max-width: 400px) {
+    .metric .value { font-size: 18px; }
+    .metric.hero-metric .value { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">Learning Path 5 · Lesson 9 Companion</div>
+  <h1>The <span class="accent">Tax Strategy</span> Playground</h1>
+  <p class="subhead">Eight tools to take you from "I think I'm leaving money on the table" to "I have an operating system for taxes that runs on autopilot." Built for the LLC you formed in Lesson 8.</p>
+</div>
+
+<nav class="nav" id="nav">
+  <button class="active" data-target="s-tax">💰 Effective Tax Rate</button>
+  <button data-target="s-quarterly">📅 Quarterly Tax Planner</button>
+  <button data-target="s-scorp">🏗️ S-Corp Modeler</button>
+  <button data-target="s-ded">📋 Deduction Master List</button>
+  <button data-target="s-retire">🏦 Retirement Plan Selector</button>
+  <button data-target="s-hsa">🏥 Health + HSA Strategy</button>
+  <button data-target="s-ye">📊 Year-End Moves</button>
+  <button data-target="s-twin">🎙 Ask the AI Twin</button>
+</nav>
+
+<main>
+
+<!-- ==================== 1. EFFECTIVE TAX RATE CALCULATOR ==================== -->
+<section id="s-tax" class="panel active">
+  <div class="panel-header">
+    <h2>Effective Tax Rate Calculator: <span class="accent">What the structure actually saves you.</span></h2>
+    <p>Plug in your W-2 income, side income, deduction stack, and state. The calculator compares the informal baseline (no LLC structure, no QBI claimed) against the structured strategy (deductions through the LLC, QBI claimed, optional S-Corp). 2026 federal brackets, 2026 standard deduction, 2026 wage base.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>W-2 income <span class="val" id="tax-w2-v">$350,000</span></label>
+        <input type="range" id="tax-w2" min="60000" max="2000000" step="5000" value="350000" />
+      </div>
+      <div class="field">
+        <label>Net business / side income <span class="val" id="tax-side-v">$80,000</span></label>
+        <input type="range" id="tax-side" min="0" max="500000" step="2500" value="80000" />
+      </div>
+      <div class="field">
+        <label>Business deductions claimed <span class="val" id="tax-ded-v">$25,000</span></label>
+        <input type="range" id="tax-ded" min="0" max="100000" step="1000" value="25000" />
+      </div>
+      <div class="field">
+        <label>Filing status</label>
+        <select id="tax-status">
+          <option value="single">Single</option>
+          <option value="mfj" selected>Married filing jointly</option>
+          <option value="hoh">Head of household</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>State</label>
+        <select id="tax-state"></select>
+      </div>
+    </div>
+    <div>
+      <div class="metrics">
+        <div class="metric negative">
+          <div class="label">Baseline (no strategy)</div>
+          <div class="value" id="tax-base">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">With structured strategy</div>
+          <div class="value" id="tax-strat">—</div>
+        </div>
+        <div class="metric hero-metric">
+          <div class="label">Annual tax savings</div>
+          <div class="value" id="tax-savings">—</div>
+        </div>
+      </div>
+      <div class="metrics" style="margin-top:12px;">
+        <div class="metric">
+          <div class="label">Baseline effective rate</div>
+          <div class="value" id="tax-eff-base">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Strategy effective rate</div>
+          <div class="value" id="tax-eff-strat">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">QBI deduction captured</div>
+          <div class="value" id="tax-qbi">—</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="margin-top:18px;"><canvas id="tax-chart"></canvas></div>
+      <div class="callout" id="tax-callout"></div>
+    </div>
+  </div>
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>Illustrative, not tax advice.</strong> The calculator uses 2026 federal brackets, a simplified state income tax rate (no local taxes, no AMT, no NIIT, no specific credits), and the QBI phase-out math for a specified service business. Real tax math depends on dozens of variables this tool does not capture. Run these numbers, then take them to a CPA.
+  </div>
+</section>
+
+<!-- ==================== 2. QUARTERLY ESTIMATED TAX PLANNER ==================== -->
+<section id="s-quarterly" class="panel">
+  <div class="panel-header">
+    <h2>Quarterly Estimated Tax Planner: <span class="accent">Pay it in four pieces or pay a penalty.</span></h2>
+    <p>The IRS expects pay-as-you-go. If your W-2 withholding does not cover your total expected tax liability (yours plus the side business), you owe quarterly estimated payments via Form 1040-ES on April 15, June 15, September 15, and January 15.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>Annual W-2 income <span class="val" id="qt-w2-v">$300,000</span></label>
+        <input type="range" id="qt-w2" min="50000" max="2000000" step="5000" value="300000" />
+      </div>
+      <div class="field">
+        <label>Annual side / business income <span class="val" id="qt-side-v">$80,000</span></label>
+        <input type="range" id="qt-side" min="0" max="500000" step="2500" value="80000" />
+      </div>
+      <div class="field">
+        <label>W-2 federal withholding (annual) <span class="val" id="qt-with-v">$60,000</span></label>
+        <input type="range" id="qt-with" min="0" max="500000" step="1000" value="60000" />
+      </div>
+      <div class="field">
+        <label>Filing status</label>
+        <select id="qt-status">
+          <option value="single">Single</option>
+          <option value="mfj" selected>Married filing jointly</option>
+          <option value="hoh">Head of household</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Projected total liability</div>
+          <div class="value" id="qt-liab">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">W-2 withholding covers</div>
+          <div class="value" id="qt-with-cover">—</div>
+        </div>
+        <div class="metric hero-metric">
+          <div class="label">Quarterly shortfall</div>
+          <div class="value" id="qt-short">—</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px;">
+        <h3>Quarterly Payment Schedule</h3>
+        <div style="overflow-x:auto;">
+          <table class="mkt-table">
+            <thead>
+              <tr>
+                <th>Quarter</th>
+                <th>Due Date</th>
+                <th>Coverage Period</th>
+                <th>Payment</th>
+              </tr>
+            </thead>
+            <tbody id="qt-schedule"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="callout" id="qt-safeharbor" style="margin-top:18px;"></div>
+    </div>
+  </div>
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>Pro tip:</strong> Many strategic sellers prefer to increase their W-2 withholding (via Form W-4 update) instead of making quarterly estimated payments. W-2 withholding is treated by the IRS as evenly distributed across the year regardless of when it actually happened, which simplifies safe-harbor math and removes the friction of quarterly transfers.
+  </div>
+</section>
+
+<!-- ==================== 3. S-CORP ELECTION MODELER ==================== -->
+<section id="s-scorp" class="panel">
+  <div class="panel-header">
+    <h2>S-Corp Election Modeler: <span class="accent">When the math actually works.</span></h2>
+    <p>Compare the sole prop / default LLC scenario (full self-employment tax) against the S-Corp election (payroll tax on reasonable salary, no SE tax on distribution portion). Includes the realistic payroll administration cost and additional CPA fees.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>Annual net SE income <span class="val" id="sc-income-v">$120,000</span></label>
+        <input type="range" id="sc-income" min="20000" max="500000" step="2500" value="120000" />
+      </div>
+      <div class="field">
+        <label>Reasonable salary % of profit <span class="val" id="sc-salary-pct-v">45%</span></label>
+        <input type="range" id="sc-salary-pct" min="20" max="80" step="5" value="45" />
+      </div>
+      <div class="metrics" style="margin-top:14px;">
+        <div class="metric">
+          <div class="label">W-2 salary</div>
+          <div class="value" id="sc-salary-v">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Distribution</div>
+          <div class="value" id="sc-distribution-v">—</div>
+        </div>
+      </div>
+      <div class="callout" id="sc-reasonable" style="margin-top:14px;"></div>
+    </div>
+    <div>
+      <div class="metrics">
+        <div class="metric negative">
+          <div class="label">Sole prop / LLC SE tax</div>
+          <div class="value" id="sc-soleprop-tax">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">S-Corp payroll + overhead</div>
+          <div class="value" id="sc-scorp-tax">—</div>
+        </div>
+        <div class="metric hero-metric">
+          <div class="label">Annual savings</div>
+          <div class="value" id="sc-saving">—</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="margin-top:18px;"><canvas id="sc-chart"></canvas></div>
+      <div class="callout" id="sc-recommendation"></div>
+    </div>
+  </div>
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>S-Corp overhead assumed:</strong> ~$800/year payroll admin (Gusto-tier service) + ~$600/year additional CPA fees for the separate 1120-S return. Your actual overhead may differ. Verify with your CPA before electing.
+  </div>
+</section>
+
+<!-- ==================== 4. DEDUCTION MASTER LIST ==================== -->
+<section id="s-ded" class="panel">
+  <div class="panel-header">
+    <h2>Deduction Master List: <span class="accent">27 categories, organized for a strategic seller.</span></h2>
+    <p>Common LLC deductions for someone running coaching, content, consulting, or a digital product business alongside a W-2 role. Click any row to include it in your running total. Documentation requirements and audit watchpoints are flagged for the high-risk categories.</p>
+  </div>
+  <div class="grid">
+    <div>
+      <div id="ded-container"></div>
+    </div>
+    <div class="card">
+      <h3>Your Estimated Total</h3>
+      <div class="metric hero-metric" style="margin-top:8px;">
+        <div class="label">Annual deductions selected</div>
+        <div class="value" id="ded-total">$0</div>
+      </div>
+      <div class="metric" style="margin-top:10px;">
+        <div class="label">Tax savings at 32% marginal</div>
+        <div class="value" id="ded-savings-32">$0</div>
+      </div>
+      <div class="metric" style="margin-top:10px;">
+        <div class="label">Tax savings at 37% marginal</div>
+        <div class="value" id="ded-savings-37">$0</div>
+      </div>
+      <div class="callout" style="margin-top:16px;">
+        <strong>The documentation rule:</strong> Every deduction must be ordinary, necessary, and substantiated. If you cannot produce a receipt, invoice, mileage log, or contemporaneous record, the deduction is at risk in an audit. Keep digital records in a folder named for the tax year and reconcile monthly through your bookkeeping software.
+      </div>
+      <div class="callout orange" style="margin-top:12px;">
+        <strong>Run this past a CPA before filing.</strong> Several of these deductions have limits, phase-outs, or recordkeeping requirements (especially home office, meals, vehicle, and retirement contributions). A 30-minute CPA call is the difference between "estimated savings" and "realized savings."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 5. RETIREMENT PLAN SELECTOR ==================== -->
+<section id="s-retire" class="panel">
+  <div class="panel-header">
+    <h2>Retirement Plan Selector: <span class="accent">The biggest deduction you're probably underusing.</span></h2>
+    <p>The W-2 employee 401k limit is ~$24K for 2026. The Solo 401k for an LLC owner allows up to ~$70K combined (employee + employer). The structural advantage is large, and it compounds for 30 years. Pick your plan, contribute the maximum, watch the entity pay for itself.</p>
+  </div>
+  <div class="entity-grid" id="ret-grid" style="margin-bottom:24px;"></div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>Net SE income <span class="val" id="ret-income-v">$120,000</span></label>
+        <input type="range" id="ret-income" min="10000" max="500000" step="2500" value="120000" />
+      </div>
+      <div class="field">
+        <label>Your age <span class="val" id="ret-age-v">42</span></label>
+        <input type="range" id="ret-age" min="25" max="75" step="1" value="42" />
+      </div>
+      <div class="callout" style="margin-top:14px;">
+        <strong>Solo 401k key dates:</strong> Plan must be established by December 31 of the contribution year. Contributions can be funded up to your tax filing deadline (with extensions). SEP-IRA is more forgiving — both setup and contribution can happen up to the tax filing deadline.
+      </div>
+    </div>
+    <div>
+      <div class="metrics">
+        <div class="metric hero-metric">
+          <div class="label">Solo 401k max</div>
+          <div class="value" id="ret-solo">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">SEP-IRA max</div>
+          <div class="value" id="ret-sep">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Traditional / Roth IRA</div>
+          <div class="value" id="ret-ira">—</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="margin-top:18px;"><canvas id="ret-chart"></canvas></div>
+      <div class="callout" id="ret-rec"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 6. HEALTH + HSA ==================== -->
+<section id="s-hsa" class="panel">
+  <div class="panel-header">
+    <h2>Health Insurance + HSA Strategy: <span class="accent">The triple-tax-advantage stack.</span></h2>
+    <p>If you carry health insurance that is not subsidized by an employer (yours or a spouse's), self-employed health insurance premiums are deductible above the line — straight off AGI. Pair that with a Health Savings Account inside a high-deductible plan, and you stack the most tax-advantaged dollar in the entire code.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Your Inputs</h3>
+      <div class="field">
+        <label>HDHP coverage type</label>
+        <select id="hsa-coverage">
+          <option value="self">Self-only</option>
+          <option value="family" selected>Family</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Your age <span class="val" id="hsa-age-v">42</span></label>
+        <input type="range" id="hsa-age" min="25" max="75" step="1" value="42" />
+      </div>
+      <div class="field">
+        <label>Annual premium (self-employed plan) <span class="val" id="hsa-premium-v">$18,000</span></label>
+        <input type="range" id="hsa-premium" min="0" max="60000" step="500" value="18000" />
+      </div>
+      <div class="field">
+        <label>Marginal tax bracket %</label>
+        <select id="hsa-bracket">
+          <option value="22">22%</option>
+          <option value="24">24%</option>
+          <option value="32" selected>32%</option>
+          <option value="35">35%</option>
+          <option value="37">37%</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="metrics">
+        <div class="metric hero-metric">
+          <div class="label">2026 HSA contribution limit</div>
+          <div class="value" id="hsa-limit">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">SEHI deduction (annual)</div>
+          <div class="value" id="hsa-sehi">—</div>
+        </div>
+      </div>
+      <div class="metrics" style="margin-top:12px;">
+        <div class="metric">
+          <div class="label">SEHI tax savings (annual)</div>
+          <div class="value" id="hsa-sehi-savings">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">HSA in-year savings</div>
+          <div class="value" id="hsa-hsa-savings">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">HSA 30yr future value (7%)</div>
+          <div class="value" id="hsa-compound">—</div>
+        </div>
+      </div>
+      <div class="callout" id="hsa-callout" style="margin-top:18px;"></div>
+    </div>
+  </div>
+  <div class="callout orange" style="margin-top:18px;">
+    <strong>HSA-eligibility requires HDHP coverage.</strong> A high-deductible health plan must meet specific minimum-deductible and out-of-pocket-maximum requirements (set annually by the IRS). Verify your plan qualifies before you open the HSA. If your spouse is on a non-HDHP plan with FSA coverage that extends to you, you may be disqualified from HSA contributions even with your own HDHP.
+  </div>
+</section>
+
+<!-- ==================== 7. YEAR-END MOVES ==================== -->
+<section id="s-ye" class="panel">
+  <div class="panel-header">
+    <h2>Year-End Tax Moves: <span class="accent">November and December are when the strategy compounds.</span></h2>
+    <p>Eight specific moves to evaluate between November 1 and January 15. Each has an approximate savings range and a "talk to your CPA before executing" flag where the move has nuance. Click any move for the full detail.</p>
+  </div>
+  <div class="card">
+    <div class="roadmap" id="ye-container"></div>
+  </div>
+  <div class="callout" style="margin-top:18px;">
+    <strong>The early-November cadence:</strong> Schedule your year-end planning meeting with your CPA for the first week of November. Bring a trailing nine-month P&L, your W-2 income projection for the year, and a list of major financial decisions on deck. Leave the meeting with a written list of moves to execute before December 31, ranked by tax impact.
+  </div>
+</section>
+
+<!-- ==================== 8. ASK THE AI TWIN ==================== -->
+<section id="s-twin" class="panel">
+  <div class="panel-header">
+    <h2>Ask the AI Twin: <span class="accent">Your tax-strategy questions, answered.</span></h2>
+    <p>Trained on Lesson 9: the four pillars of LLC tax strategy, deductions, QBI, the S-Corp election, retirement plans, self-employed health insurance, quarterly estimated taxes, year-end moves, and the CPA relationship. Questions outside that scope get handed off to Claude with the lesson context pre-loaded.</p>
+  </div>
+  <div class="twin-wrap">
+    <div class="twin-intro">
+      <div class="twin-avatar"><img id="twin-avatar-img" alt="Brandon" /></div>
+      <h3>Brandon's AI Twin</h3>
+      <p>Trained on Lesson 9: Pay Yourself Before the IRS — the LLC tax strategy playbook for strategic sellers.</p>
+      <p>Ask about the S-Corp election, retirement plans, deductions, QBI, quarterly estimated taxes, year-end moves, and how to choose a CPA.</p>
+      <div class="scope-note">
+        <strong>Scope:</strong> This Twin is scoped to Lesson 9 only. For questions outside this topic, it will hand you off to Claude with the lesson context pre-loaded.
+      </div>
+    </div>
+    <div class="chat-card">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg twin">
+          <div class="msg-meta">AI TWIN</div>
+          Welcome to the Tax Strategy Playground. Ask me about the S-Corp election timing, which retirement plan to choose, the biggest deductions to claim, the QBI deduction math, quarterly estimated taxes, year-end planning moves, or how to find the right CPA.
+        </div>
+      </div>
+      <div class="suggested" id="suggested">
+        <button>When does the S-Corp election actually save money?</button>
+        <button>What can I deduct that I'm probably missing?</button>
+        <button>Solo 401k vs SEP-IRA — which one?</button>
+        <button>How do I run my first CPA meeting?</button>
+        <button>What are the year-end moves with the biggest payoff?</button>
+        <button>Do I need to pay quarterly estimated taxes?</button>
+      </div>
+      <div class="claude-cta">
+        <div class="txt"><strong>Need a deeper answer?</strong> The Twin covers Lesson 9. For anything outside that scope, Claude picks up with the full lesson context.</div>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Ask Claude →</a>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chat-input" placeholder="Ask about tax strategy..." />
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="disclaimer">
+  <strong>Disclaimer:</strong> This playground is for educational purposes only. It is not legal, tax, investment, or accounting advice. The calculations use simplified models and illustrative assumptions that may not reflect your actual situation. Tax law changes frequently and varies by state. Consult a qualified CPA, tax professional, or attorney before forming an entity, electing S-Corp tax treatment, opening a retirement plan, or making tax elections. Past performance and model outputs do not guarantee future results. The 2026 figures used in this tool are estimates indexed from published 2024-25 values; actual 2026 amounts may differ once finalized by the IRS.
+</div>
+
+</main>
+
+<footer>
+  <strong>The Purposeful Performer</strong> · Learning Path 5 · Lesson 9 Companion
+</footer>
+
+<script>
+
+// 2026 federal brackets (estimates rolled forward from 2024-25 + inflation indexing)
+const BRACKETS = {
+  single: [[11925, 0.10], [48475, 0.12], [103350, 0.22], [197300, 0.24], [250525, 0.32], [626350, 0.35], [Infinity, 0.37]],
+  mfj:    [[23850, 0.10], [96950, 0.12], [206700, 0.22], [394600, 0.24], [501050, 0.32], [751600, 0.35], [Infinity, 0.37]],
+  hoh:    [[17000, 0.10], [64850, 0.12], [103350, 0.22], [197300, 0.24], [250500, 0.32], [626350, 0.35], [Infinity, 0.37]]
+};
+const STD_DED = { single: 15000, mfj: 30000, hoh: 22500 };
+const SS_WAGE_BASE = 174900;
+const QBI_PHASEOUT = { mfj: 394600, single: 197300, hoh: 197300 };
+const QBI_PHASEOUT_RANGE = { mfj: 100000, single: 50000, hoh: 50000 };
+
+const STATES = [
+  { code: 'NO_STATE', name: 'No state income tax (FL/TX/WA/NV/etc.)', rate: 0.000 },
+  { code: 'CA', name: 'California', rate: 0.093 },
+  { code: 'NY', name: 'New York', rate: 0.0685 },
+  { code: 'NJ', name: 'New Jersey', rate: 0.0637 },
+  { code: 'MA', name: 'Massachusetts', rate: 0.050 },
+  { code: 'IL', name: 'Illinois', rate: 0.0495 },
+  { code: 'CO', name: 'Colorado', rate: 0.044 },
+  { code: 'GA', name: 'Georgia', rate: 0.0549 },
+  { code: 'NC', name: 'North Carolina', rate: 0.0425 }
+];
+
+const SOLO_401K_EMPLOYEE = 24000;
+const SOLO_401K_TOTAL = 70000;
+const SOLO_401K_CATCHUP_50 = 7500;
+const SEP_IRA_LIMIT = 70000;
+const HSA_SELF = 4400;
+const HSA_FAMILY = 8750;
+const HSA_CATCHUP_55 = 1000;
+
+const PAYROLL_ADMIN_COST = 800;     // annual Gusto-tier service
+const SCORP_EXTRA_CPA_FEES = 600;   // separate 1120-S return
+
+
+const DEDUCTIONS = [
+  { cat: 'Home Office', n: 'Home office (simplified, $5/sq ft up to 300 sq ft)', v: 1500, doc: 'Square footage measurement, exclusive-use confirmation, photo of dedicated space.', flag: '' },
+  { cat: 'Home Office', n: 'Home office (actual method: % of utilities/rent/insurance)', v: 4800, doc: 'Square footage %, annual bills, depreciation schedule if owned.', flag: 'Audit watchpoint: depreciation recapture if you later sell the home.' },
+  { cat: 'Technology + Software', n: 'Equipment (laptop, monitor, peripherals) — Section 179', v: 2800, doc: 'Receipts, business-use percentage if mixed, Section 179 election on Form 4562.', flag: '' },
+  { cat: 'Technology + Software', n: 'Software subscriptions (CRM, design, AI tools, writing)', v: 3200, doc: 'Monthly statements, business-use percentage if mixed.', flag: '' },
+  { cat: 'Technology + Software', n: 'Business internet + phone (business-use percentage)', v: 1400, doc: 'Annual bills with business-use % calculation, written log of split methodology.', flag: '' },
+  { cat: 'Technology + Software', n: 'Web hosting, domains, email infrastructure', v: 600, doc: 'Annual invoices.', flag: '' },
+  { cat: 'Professional Development', n: 'Books, courses, conferences', v: 4000, doc: 'Receipts, agenda/syllabus showing business relevance.', flag: '' },
+  { cat: 'Professional Development', n: 'Coaching and masterminds for yourself', v: 8000, doc: 'Engagement letter, invoices, clear business-skill purpose.', flag: '' },
+  { cat: 'Professional Development', n: 'Industry publications and research subscriptions', v: 800, doc: 'Annual subscription receipts.', flag: '' },
+  { cat: 'Travel + Meals', n: 'Business travel (flights, lodging, ground transport)', v: 4500, doc: 'Receipts, business purpose written on each, contemporaneous calendar entries.', flag: 'Audit watchpoint: mixed personal/business trips need careful allocation.' },
+  { cat: 'Travel + Meals', n: 'Business meals (50% deductible)', v: 1400, doc: 'Receipts, attendees, business purpose noted.', flag: 'Audit watchpoint: entertainment is NOT deductible post-2017 TCJA.' },
+  { cat: 'Vehicle', n: 'Vehicle business use (standard mileage, $0.70/mi 2026 est.)', v: 2500, doc: 'Contemporaneous mileage log (MileIQ, Everlance). Date, destination, purpose, miles.', flag: 'Audit watchpoint: no log = no deduction.' },
+  { cat: 'Vehicle', n: 'Vehicle (actual expense: fuel, insurance, depreciation, repairs)', v: 4200, doc: 'All vehicle receipts plus business-use percentage by mileage log.', flag: '' },
+  { cat: 'Health + Retirement', n: 'Self-employed health insurance premiums (above the line)', v: 12000, doc: 'Premium statements, certification not eligible for an employer plan.', flag: '' },
+  { cat: 'Health + Retirement', n: 'HSA contribution ($4,400 self / $8,750 family in 2026)', v: 8750, doc: 'HSA Form 5498-SA from custodian, HDHP coverage proof.', flag: '' },
+  { cat: 'Health + Retirement', n: 'Solo 401k employee deferral (up to ~$24K in 2026)', v: 24000, doc: 'Plan documents, year-end statement, payroll records if S-Corp.', flag: '' },
+  { cat: 'Health + Retirement', n: 'Solo 401k employer profit-sharing (up to 25% of SE income)', v: 18000, doc: 'Plan documents, calculation worksheet.', flag: '' },
+  { cat: 'Health + Retirement', n: 'SEP-IRA (alternative to Solo 401k, 25% cap)', v: 17500, doc: 'SEP plan adoption agreement, contribution worksheet.', flag: 'Use Solo 401k instead if revenue is modest — higher contribution headroom.' },
+  { cat: 'Professional Services', n: 'CPA / tax preparation fees', v: 3000, doc: 'Invoices.', flag: '' },
+  { cat: 'Professional Services', n: 'Attorney / legal fees (business-related)', v: 2000, doc: 'Invoices, business purpose noted.', flag: '' },
+  { cat: 'Professional Services', n: 'Bookkeeper / payroll service', v: 1800, doc: 'Monthly invoices.', flag: '' },
+  { cat: 'Professional Services', n: 'Insurance (professional liability, E&O, business property)', v: 1500, doc: 'Annual policy declarations.', flag: '' },
+  { cat: 'Marketing + Banking', n: 'Marketing, advertising, website costs', v: 2400, doc: 'Invoices.', flag: '' },
+  { cat: 'Marketing + Banking', n: 'Bank fees, payment processing (Stripe, PayPal)', v: 900, doc: 'Annual statement from processor.', flag: '' },
+  { cat: 'Marketing + Banking', n: 'Business interest (cards used 100% for business)', v: 600, doc: 'Year-end statements showing business-use isolation.', flag: '' },
+  { cat: 'Other', n: 'Office supplies, postage, shipping', v: 500, doc: 'Receipts.', flag: '' },
+  { cat: 'Other', n: 'Charitable contributions through entity (if S-Corp)', v: 2000, doc: 'Receipts from qualifying 501(c)(3) organizations.', flag: '' }
+];
+
+
+const RETIREMENT_PLANS = [
+  {
+    name: 'Solo 401k', tag: 'The default move for most strategic sellers.', badge: 'RECOMMENDED', rec: true,
+    rows: [
+      ['2026 max', '~$70K combined (employee + employer). $77.5K if age 50+.'],
+      ['Employee piece', 'Up to ~$24K elective deferral (Roth or traditional).'],
+      ['Employer piece', 'Up to 25% of net SE income, up to the combined cap.'],
+      ['Setup deadline', 'Plan established by December 31 of contribution year.'],
+      ['Contribution deadline', 'Up to tax filing deadline (including extensions).'],
+      ['Filings', 'Form 5500-EZ required once plan assets exceed $250K.'],
+      ['Best for', 'Owners wanting max contribution headroom + Roth option + loan capability.']
+    ]
+  },
+  {
+    name: 'SEP-IRA', tag: 'Simpler admin, tighter ceiling at modest income.', badge: 'ALTERNATIVE', rec: false,
+    rows: [
+      ['2026 max', '~$70K (capped at 25% of net SE income, whichever is lower).'],
+      ['Employee piece', 'None — employer contribution only.'],
+      ['Employer piece', 'Up to 25% of net SE income, to the combined cap.'],
+      ['Setup deadline', 'Up to tax filing deadline (including extensions) for prior year.'],
+      ['Contribution deadline', 'Same as setup deadline.'],
+      ['Filings', 'No annual filing requirement.'],
+      ['Best for', 'Late-year decisions, simple admin, owners with already-high SE income.']
+    ]
+  },
+  {
+    name: 'Defined Benefit / Cash Balance', tag: 'Heavy lift. Six-figure contributions. Evolve-level.', badge: 'EVOLVE', rec: false,
+    rows: [
+      ['2026 max', '$100K to $400K+ per year, actuarially determined by age + income.'],
+      ['Setup', 'Actuary required to establish and maintain plan.'],
+      ['Annual cost', '$2K to $8K in actuarial and admin fees.'],
+      ['Filings', 'Form 5500 annually + actuarial valuation.'],
+      ['Best for', 'High-income owners 45+ seeking maximum tax-deferred shelter.']
+    ]
+  },
+  {
+    name: 'Traditional / Roth IRA', tag: 'Personal, separate from entity. Small headroom.', badge: '', rec: false,
+    rows: [
+      ['2026 max', '$7,000 ($8,000 if age 50+).'],
+      ['Roth income limits', 'Phases out above $161K single / $240K MFJ for direct Roth contributions.'],
+      ['Best for', 'Filling in around the Solo 401k. Backdoor Roth strategy at higher incomes.']
+    ]
+  }
+];
+
+
+const YE_MOVES = [
+  { month: 'November', n: 'Accelerate equipment purchases (Section 179)', savings: '$1K-$8K', detail: 'Buy laptops, monitors, office equipment before December 31. Section 179 allows immediate expensing up to ~$1.16M cap. Particularly valuable in a high-income year where you want to compress taxable income.', cpa: true },
+  { month: 'November', n: 'Prepay deductible subscriptions and services', savings: '$500-$3K', detail: 'Prepay annual software licenses, mastermind/coaching fees, professional dues. Cash-basis taxpayers can deduct prepaid expenses that do not extend more than 12 months beyond year-end.', cpa: true },
+  { month: 'Nov-Dec', n: 'Make Solo 401k employee deferral', savings: '$5K-$15K', detail: 'Must be elected by December 31 and funded soon after (employer piece can wait until tax filing deadline). Deferral reduces current-year taxable income by the full contribution amount.', cpa: false },
+  { month: 'December', n: 'Charitable contributions bunching', savings: '$2K-$10K', detail: 'If you itemize in some years but not others, bunch 2 years of contributions into a single year to clear the standard deduction threshold. Donor-Advised Funds (Fidelity, Schwab, Vanguard) accept the contribution this year and let you direct grants over multiple years.', cpa: true },
+  { month: 'December', n: 'QBI threshold management', savings: '$3K-$8K', detail: 'If you are a specified service business near the QBI phase-out ($394,600 MFJ for 2026), additional retirement contributions or charitable bunching can pull taxable income back under the threshold and restore the 20% QBI deduction.', cpa: true },
+  { month: 'December', n: 'Defer income to Q1 next year (cash-basis only)', savings: 'varies', detail: 'If you can delay invoicing into January without harming cash flow, you defer the tax to next year. Useful in years where you expect lower income in Year +1. Useless or backwards if you expect higher income next year.', cpa: true },
+  { month: 'December', n: 'Tax-loss harvesting in taxable accounts', savings: '$1K-$5K', detail: 'Sell losing positions in taxable brokerage accounts to offset realized gains and (up to $3K) ordinary income. Watch the 30-day wash-sale rule.', cpa: false },
+  { month: 'Early January', n: 'Pay Q4 estimated tax (due Jan 15)', savings: '$0 (avoid penalty)', detail: 'The fourth and final quarterly estimated tax payment for the prior year. Missing this triggers underpayment penalty unless you fall into a safe harbor (90% of current year tax or 110% of prior year).', cpa: false }
+];
+
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtK = n => n >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'K' : fmt(n);
+const pct = (n, d=1) => n.toFixed(d) + '%';
+
+function sendHeight(){
+  try { window.parent.postMessage({ type:'resize', height: document.documentElement.scrollHeight }, '*'); } catch(e){}
+}
+
+Chart.defaults.color = '#AAB3BD';
+Chart.defaults.borderColor = '#1E2A3C';
+Chart.defaults.font.family = "'Open Sans', system-ui, sans-serif";
+
+// Tab switching
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section.panel').forEach(p => p.classList.remove('active'));
+    const target = $(btn.dataset.target);
+    if (target) target.classList.add('active');
+    sendHeight();
+  });
+});
+
+function fedTax(income, status){
+  let tax = 0, prev = 0;
+  for (const [cap, rate] of BRACKETS[status]) {
+    const slice = Math.min(income, cap) - prev;
+    if (slice > 0) tax += slice * rate;
+    if (income <= cap) break;
+    prev = cap;
+  }
+  return tax;
+}
+
+function seTax(seIncome){
+  // 92.35% of SE income taxed at 15.3% to SS wage base, 2.9% Medicare above. Simplified.
+  const base = seIncome * 0.9235;
+  const ssPortion = Math.min(base, SS_WAGE_BASE) * 0.124;
+  const mcPortion = base * 0.029;
+  return ssPortion + mcPortion;
+}
+
+function payrollTax(salary){
+  // Employer + employee SS+Medicare (economically borne by S-Corp owner)
+  const ss = Math.min(salary, SS_WAGE_BASE) * 0.124;
+  const mc = salary * 0.029;
+  return ss + mc;
+}
+
+function qbiDeduction(qbi, otherIncome, status){
+  const thresh = QBI_PHASEOUT[status];
+  const range = QBI_PHASEOUT_RANGE[status];
+  const taxableEst = qbi + otherIncome;
+  if (taxableEst <= thresh) return qbi * 0.20;
+  if (taxableEst >= thresh + range) return 0; // SSTB phases out fully
+  const phaseFrac = 1 - ((taxableEst - thresh) / range);
+  return qbi * 0.20 * phaseFrac;
+}
+
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderMarkdownLite(s){
+  s = escapeHTML(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return s.replace(/\n/g, '<br>');
+}
+
+
+// ==================== 1. EFFECTIVE TAX RATE CALCULATOR ====================
+let taxChart = null;
+function calcTax(){
+  const w2 = +$('tax-w2').value;
+  const side = +$('tax-side').value;
+  const ded = +$('tax-ded').value;
+  const status = $('tax-status').value;
+  const stateIdx = +$('tax-state').value;
+  const stateRate = STATES[stateIdx].rate;
+
+  $('tax-w2-v').textContent = fmt(w2);
+  $('tax-side-v').textContent = fmt(side);
+  $('tax-ded-v').textContent = fmt(ded);
+
+  // BASELINE: No structured deduction strategy. All SE income exposed.
+  // Approximation: W-2 + side income on Sch C, no QBI claimed (informally run), full SE tax.
+  const baseQBIIncome = side; // would claim but user didn't, so we model as $0 QBI
+  const a_qbi = 0;
+  const a_taxable = Math.max(0, w2 + side - STD_DED[status] - a_qbi);
+  const a_fed = fedTax(a_taxable, status);
+  const a_se = seTax(side);
+  const a_state = a_taxable * stateRate;
+  const a_total = a_fed + a_se + a_state;
+
+  // STRATEGY: Run deductions through the LLC, claim QBI, optionally elect S-Corp.
+  const netSide = Math.max(0, side - ded);
+  const b_qbi = qbiDeduction(netSide, w2, status);
+  const b_taxable = Math.max(0, w2 + netSide - STD_DED[status] - b_qbi);
+  const b_fed = fedTax(b_taxable, status);
+  const b_se = seTax(netSide);
+  const b_state = b_taxable * stateRate;
+  const b_total = b_fed + b_se + b_state;
+
+  const savings = a_total - b_total;
+  const grossIncome = w2 + side;
+  const a_eff = grossIncome > 0 ? (a_total / grossIncome) * 100 : 0;
+  const b_eff = grossIncome > 0 ? (b_total / grossIncome) * 100 : 0;
+
+  $('tax-base').textContent = fmt(a_total);
+  $('tax-strat').textContent = fmt(b_total);
+  $('tax-savings').textContent = fmt(savings);
+  $('tax-eff-base').textContent = pct(a_eff);
+  $('tax-eff-strat').textContent = pct(b_eff);
+  $('tax-qbi').textContent = fmt(b_qbi);
+
+  // Callout text
+  let calloutText = '';
+  if (savings > 8000) {
+    calloutText = '<strong>Strong saving:</strong> Running deductions through the LLC and claiming QBI captures roughly ' + fmt(savings) + '/year in tax savings relative to the informal baseline. That funds the CPA fee many times over.';
+  } else if (savings > 3000) {
+    calloutText = '<strong>Meaningful saving:</strong> About ' + fmt(savings) + '/year in tax savings. The structure earns its keep at this income level.';
+  } else if (savings > 0) {
+    calloutText = '<strong>Modest saving:</strong> About ' + fmt(savings) + '/year. Worth doing, but at this level the CPA + entity overhead is most of the value, not the tax math.';
+  } else {
+    calloutText = '<strong>No saving:</strong> The deduction stack as entered does not produce savings relative to the baseline. Adjust the deduction slider higher to model your actual deduction landscape.';
+  }
+  $('tax-callout').innerHTML = calloutText;
+
+  // Chart
+  const ctx = $('tax-chart').getContext('2d');
+  if (taxChart) taxChart.destroy();
+  taxChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Federal income', 'Self-employment', 'State income', 'TOTAL'],
+      datasets: [
+        { label: 'Baseline (no strategy)', data: [a_fed, a_se, a_state, a_total], backgroundColor: 'rgba(239,68,68,0.7)', borderColor: '#EF4444', borderWidth: 1 },
+        { label: 'With strategy', data: [b_fed, b_se, b_state, b_total], backgroundColor: 'rgba(255,216,29,0.7)', borderColor: '#FFD81D', borderWidth: 1 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' } }
+      }
+    }
+  });
+  sendHeight();
+}
+['tax-w2','tax-side','tax-ded','tax-status','tax-state'].forEach(id => {
+  $(id).addEventListener('input', calcTax);
+  $(id).addEventListener('change', calcTax);
+});
+
+// Populate state select
+(function(){
+  const sel = $('tax-state');
+  STATES.forEach((s, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = s.name;
+    sel.appendChild(opt);
+  });
+})();
+calcTax();
+
+
+// ==================== 2. QUARTERLY ESTIMATED TAX PLANNER ====================
+function calcQtax(){
+  const w2 = +$('qt-w2').value;
+  const side = +$('qt-side').value;
+  const withholding = +$('qt-with').value;
+  const status = $('qt-status').value;
+
+  $('qt-w2-v').textContent = fmt(w2);
+  $('qt-side-v').textContent = fmt(side);
+  $('qt-with-v').textContent = fmt(withholding);
+
+  // Estimate total tax for the year (federal only, simplified)
+  const taxableSide = Math.max(0, side - side * 0.20);   // approximate 20% deductions
+  const qbi = qbiDeduction(taxableSide, w2, status);
+  const taxable = Math.max(0, w2 + taxableSide - STD_DED[status] - qbi);
+  const fed = fedTax(taxable, status);
+  const se = seTax(taxableSide);
+  const totalLiability = fed + se;
+
+  const shortfall = Math.max(0, totalLiability - withholding);
+  const perQuarter = shortfall / 4;
+
+  $('qt-liab').textContent = fmt(totalLiability);
+  $('qt-with-cover').textContent = fmt(withholding);
+  $('qt-short').textContent = fmt(shortfall);
+
+  const tbody = $('qt-schedule');
+  tbody.innerHTML = '';
+  const quarters = [
+    ['Q1', 'April 15, 2026', 'Income earned Jan 1 – Mar 31'],
+    ['Q2', 'June 15, 2026', 'Income earned Apr 1 – May 31'],
+    ['Q3', 'September 15, 2026', 'Income earned Jun 1 – Aug 31'],
+    ['Q4', 'January 15, 2027', 'Income earned Sep 1 – Dec 31']
+  ];
+  quarters.forEach(q => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><strong>' + q[0] + '</strong></td><td>' + q[1] + '</td><td>' + q[2] + '</td><td>' + fmt(perQuarter) + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  // Safe harbor analysis
+  const safeHarborWithholding = totalLiability * 0.90;
+  const safeHarborPrior = totalLiability * 1.10; // proxy
+  let safeHarborText;
+  if (withholding >= safeHarborWithholding) {
+    safeHarborText = '<strong>Likely safe:</strong> W-2 withholding covers at least 90% of your projected total liability. No quarterly estimated payments required, though paying still smooths the cash flow.';
+  } else if (shortfall < 1000) {
+    safeHarborText = '<strong>Likely safe:</strong> Projected shortfall is under $1,000. No quarterly estimated payment required.';
+  } else {
+    safeHarborText = '<strong>Quarterly payments required:</strong> Projected shortfall above the $1,000 IRS threshold. Pay roughly ' + fmt(perQuarter) + ' per quarter to avoid the underpayment penalty. The safe harbor is 90% of current-year tax OR 110% of prior-year total (100% if prior-year AGI was under $150K).';
+  }
+  $('qt-safeharbor').innerHTML = safeHarborText;
+  sendHeight();
+}
+['qt-w2','qt-side','qt-with','qt-status'].forEach(id => {
+  $(id).addEventListener('input', calcQtax);
+  $(id).addEventListener('change', calcQtax);
+});
+calcQtax();
+
+
+// ==================== 3. S-CORP ELECTION MODELER ====================
+let scorpChart = null;
+function calcScorp(){
+  const seIncome = +$('sc-income').value;
+  const salaryPct = +$('sc-salary-pct').value;
+  $('sc-income-v').textContent = fmt(seIncome);
+  $('sc-salary-pct-v').textContent = salaryPct + '%';
+
+  const salary = seIncome * (salaryPct/100);
+  const distribution = seIncome - salary;
+  $('sc-salary-v').textContent = fmt(salary);
+  $('sc-distribution-v').textContent = fmt(distribution);
+
+  // Sole prop / LLC default: full SE tax on net SE income
+  const solePropSE = seTax(seIncome);
+
+  // S-Corp: payroll tax on salary only, plus payroll admin + extra CPA fees
+  const scorpPR = payrollTax(salary);
+  const scorpOverhead = PAYROLL_ADMIN_COST + SCORP_EXTRA_CPA_FEES;
+  const scorpTotal = scorpPR + scorpOverhead;
+
+  const savings = solePropSE - scorpTotal;
+  $('sc-saving').textContent = fmt(savings);
+  $('sc-soleprop-tax').textContent = fmt(solePropSE);
+  $('sc-scorp-tax').textContent = fmt(scorpTotal);
+
+  // Reasonable salary check (rough heuristic: salary should be 30-60% of profit)
+  let reasonableText = '';
+  if (salaryPct < 30 && seIncome > 50000) {
+    reasonableText = '<strong>Reasonable salary risk:</strong> Paying yourself ' + salaryPct + '% of net income is likely too low for IRS scrutiny. Industry-standard "reasonable compensation" for a strategic seller / coach typically lands between 30% and 60% of net profit, depending on role and market. Defensible range matters.';
+  } else if (salaryPct > 65) {
+    reasonableText = '<strong>Over-saluraing:</strong> Paying ' + salaryPct + '% of net income as salary likely surrenders most of the SE tax savings. The distribution portion is the savings engine.';
+  } else {
+    reasonableText = '<strong>Defensible range:</strong> Paying ' + salaryPct + '% as W-2 salary lands in the typical 30-60% "reasonable compensation" zone for strategic sellers and coaches. Verify with your CPA against comparable roles in your market.';
+  }
+  $('sc-reasonable').innerHTML = reasonableText;
+
+  let recText;
+  if (seIncome < 40000) {
+    recText = '<strong>Below threshold:</strong> At ' + fmt(seIncome) + ' of net SE income, the S-Corp election rarely pencils out. Payroll admin + extra CPA fees eat the savings. Run as default single-member LLC for now.';
+  } else if (savings > 5000) {
+    recText = '<strong>Election makes sense:</strong> Estimated annual savings of ' + fmt(savings) + ' after overhead. File Form 2553 within 75 days of the start of the tax year (or within 2.5 months of LLC formation).';
+  } else if (savings > 1500) {
+    recText = '<strong>Marginal:</strong> Savings of ' + fmt(savings) + '/year after overhead. The election is defensible but admin friction may not be worth it yet. Reassess at year end if income trends higher.';
+  } else {
+    recText = '<strong>Not yet:</strong> Savings of ' + fmt(savings) + '/year after overhead. Stay as default LLC and revisit when net SE income clears $50K.';
+  }
+  $('sc-recommendation').innerHTML = recText;
+
+  // Chart: break-even curve across income range
+  const incomeRange = [];
+  const solePropCosts = [];
+  const scorpCosts = [];
+  for (let i = 20000; i <= 300000; i += 20000) {
+    incomeRange.push(i);
+    solePropCosts.push(seTax(i));
+    const s = i * (salaryPct/100);
+    scorpCosts.push(payrollTax(s) + scorpOverhead);
+  }
+  const ctx = $('sc-chart').getContext('2d');
+  if (scorpChart) scorpChart.destroy();
+  scorpChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: incomeRange.map(v => fmtK(v)),
+      datasets: [
+        { label: 'Sole prop / default LLC (full SE tax)', data: solePropCosts, borderColor: '#EF4444', backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 2, tension: 0.2 },
+        { label: 'S-Corp election (with overhead)', data: scorpCosts, borderColor: '#FFD81D', backgroundColor: 'rgba(255,216,29,0.1)', borderWidth: 2, tension: 0.2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Annual SE/payroll tax cost' }, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' } },
+        x: { title: { display: true, text: 'Net SE income' } }
+      }
+    }
+  });
+  sendHeight();
+}
+['sc-income','sc-salary-pct'].forEach(id => {
+  $(id).addEventListener('input', calcScorp);
+});
+calcScorp();
+
+
+// ==================== 4. DEDUCTION MASTER LIST ====================
+const dedState = DEDUCTIONS.map(() => false);
+function renderDeductions(){
+  const c = $('ded-container');
+  c.innerHTML = '';
+  // Group by category
+  const cats = {};
+  DEDUCTIONS.forEach((d, i) => {
+    if (!cats[d.cat]) cats[d.cat] = [];
+    cats[d.cat].push({...d, idx: i});
+  });
+  Object.keys(cats).forEach(cat => {
+    const groupDiv = document.createElement('div');
+    groupDiv.className = 'checklist-group';
+    groupDiv.innerHTML = '<div class="group-title">' + cat + '</div>';
+    cats[cat].forEach(d => {
+      const i = d.idx;
+      const div = document.createElement('div');
+      div.className = 'deduction-row' + (dedState[i] ? ' on' : '');
+      const flagHTML = d.flag ? '<div style="font-size:11.5px;color:var(--orange);margin-top:4px;">⚠ ' + d.flag + '</div>' : '';
+      div.innerHTML = '<div class="dr-box">' + (dedState[i] ? '✓' : '') + '</div>' +
+        '<div><div class="dr-name">' + d.n + '</div>' +
+        '<div class="dr-note">' + d.doc + '</div>' + flagHTML + '</div>' +
+        '<div class="dr-amount">$' + d.v.toLocaleString() + '</div>';
+      div.addEventListener('click', () => {
+        dedState[i] = !dedState[i];
+        renderDeductions();
+        updateDedTotal();
+        sendHeight();
+      });
+      groupDiv.appendChild(div);
+    });
+    c.appendChild(groupDiv);
+  });
+}
+function updateDedTotal(){
+  const total = DEDUCTIONS.reduce((s, d, i) => s + (dedState[i] ? d.v : 0), 0);
+  const savings32 = total * 0.32;
+  const savings37 = total * 0.37;
+  $('ded-total').textContent = fmt(total);
+  $('ded-savings-32').textContent = fmt(savings32);
+  $('ded-savings-37').textContent = fmt(savings37);
+}
+renderDeductions();
+updateDedTotal();
+
+
+// ==================== 5. RETIREMENT PLAN SELECTOR ====================
+function renderPlans(){
+  const grid = $('ret-grid');
+  grid.innerHTML = '';
+  RETIREMENT_PLANS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'entity-card' + (p.rec ? ' recommended' : '');
+    let html = p.badge ? '<div class="ec-badge">' + p.badge + '</div>' : '';
+    html += '<div class="ec-name">' + p.name + '</div>';
+    html += '<div class="ec-tagline">' + p.tag + '</div>';
+    p.rows.forEach(r => {
+      html += '<div class="ec-row"><div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div></div>';
+    });
+    card.innerHTML = html;
+    grid.appendChild(card);
+  });
+}
+renderPlans();
+
+let retChart = null;
+function calcRet(){
+  const seIncome = +$('ret-income').value;
+  const age = +$('ret-age').value;
+  $('ret-income-v').textContent = fmt(seIncome);
+  $('ret-age-v').textContent = age;
+
+  // Solo 401k: employee deferral up to limit + employer 25% of net SE income, capped at total limit
+  const empDef = Math.min(SOLO_401K_EMPLOYEE, seIncome);
+  const catchup = age >= 50 ? SOLO_401K_CATCHUP_50 : 0;
+  const employerMax = Math.floor(seIncome * 0.25);
+  const solo401k = Math.min(empDef + catchup + employerMax, SOLO_401K_TOTAL + catchup);
+
+  // SEP-IRA: 25% of net SE income, capped at SEP_IRA_LIMIT
+  const sep = Math.min(Math.floor(seIncome * 0.25), SEP_IRA_LIMIT);
+
+  // Traditional IRA: $7K, $8K if 50+
+  const ira = age >= 50 ? 8000 : 7000;
+
+  $('ret-solo').textContent = fmt(solo401k);
+  $('ret-sep').textContent = fmt(sep);
+  $('ret-ira').textContent = fmt(ira);
+
+  const ctx = $('ret-chart').getContext('2d');
+  if (retChart) retChart.destroy();
+  retChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Solo 401k', 'SEP-IRA', 'Trad / Roth IRA'],
+      datasets: [{
+        label: 'Max contribution at this income',
+        data: [solo401k, sep, ira],
+        backgroundColor: ['rgba(255,216,29,0.85)', 'rgba(59,130,246,0.7)', 'rgba(170,179,189,0.6)'],
+        borderColor: ['#FFD81D', '#3B82F6', '#AAB3BD'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' } }
+      }
+    }
+  });
+
+  let recText;
+  if (seIncome < 30000) {
+    recText = '<strong>Solo 401k wins at modest income:</strong> The employee deferral piece (~$' + (SOLO_401K_EMPLOYEE/1000).toFixed(0) + 'K) lets you contribute most of your net SE income tax-deferred. SEP-IRA caps at 25% which would be much lower here.';
+  } else if (seIncome > 150000) {
+    recText = '<strong>Both work, Solo 401k still leads on flexibility:</strong> At this income level, the 25% employer piece + the employee deferral combine to hit the ~$' + (SOLO_401K_TOTAL/1000).toFixed(0) + 'K combined cap on the Solo 401k. SEP-IRA hits roughly the same dollar max. Solo 401k wins on Roth option, loan capability, and Roth conversion ability.';
+  } else {
+    recText = '<strong>Solo 401k recommended:</strong> Slightly higher contribution headroom than SEP-IRA at this income level, plus the Roth option for tax diversification.';
+  }
+  $('ret-rec').innerHTML = recText;
+  sendHeight();
+}
+['ret-income','ret-age'].forEach(id => $(id).addEventListener('input', calcRet));
+calcRet();
+
+
+// ==================== 6. HEALTH INSURANCE + HSA ====================
+function calcHSA(){
+  const coverage = $('hsa-coverage').value;
+  const age = +$('hsa-age').value;
+  const premium = +$('hsa-premium').value;
+  const bracket = +$('hsa-bracket').value;
+
+  $('hsa-age-v').textContent = age;
+  $('hsa-premium-v').textContent = fmt(premium);
+
+  const hsaLimit = (coverage === 'family' ? HSA_FAMILY : HSA_SELF) + (age >= 55 ? HSA_CATCHUP_55 : 0);
+  const sehiDeduction = premium;
+
+  // Tax savings:
+  // SEHI is above-the-line, reduces AGI, saves at marginal bracket + FICA-equivalent SE tax savings if not S-Corp
+  // HSA contribution: tax-deductible going in, tax-free growth, tax-free withdrawal for qualified medical
+  const sehiSavings = premium * (bracket/100);
+  const hsaInSavings = hsaLimit * (bracket/100);
+
+  // 30-year compounding estimate at 7% real return
+  const years = 30;
+  let fv = 0;
+  for (let y = 0; y < years; y++) {
+    fv = (fv + hsaLimit) * 1.07;
+  }
+  const hsaCompound = fv;
+  const hsaTripleAdv = hsaInSavings + (hsaCompound - hsaLimit * years) * (bracket/100);
+
+  $('hsa-limit').textContent = fmt(hsaLimit);
+  $('hsa-sehi').textContent = fmt(sehiDeduction);
+  $('hsa-sehi-savings').textContent = fmt(sehiSavings);
+  $('hsa-hsa-savings').textContent = fmt(hsaInSavings);
+  $('hsa-compound').textContent = fmtK(hsaCompound);
+
+  let stackText;
+  const totalAnnualSavings = sehiSavings + hsaInSavings;
+  if (totalAnnualSavings > 6000) {
+    stackText = '<strong>Strong stack:</strong> Combined annual tax savings of ' + fmt(totalAnnualSavings) + ' between the self-employed health insurance deduction (' + fmt(sehiSavings) + ') and HSA contribution (' + fmt(hsaInSavings) + '). Plus 30 years of tax-free HSA growth: estimated ' + fmtK(hsaCompound) + ' future value, of which the gain portion (' + fmtK(hsaCompound - hsaLimit * years) + ') is tax-free for qualified medical use.';
+  } else {
+    stackText = '<strong>Annual stack:</strong> Combined tax savings of ' + fmt(totalAnnualSavings) + ' across SEHI deduction and HSA contribution. HSA also compounds tax-free over time — at 30 years, your contributions become an estimated ' + fmtK(hsaCompound) + '.';
+  }
+  $('hsa-callout').innerHTML = stackText;
+  sendHeight();
+}
+['hsa-coverage','hsa-age','hsa-premium','hsa-bracket'].forEach(id => {
+  $(id).addEventListener('input', calcHSA);
+  $(id).addEventListener('change', calcHSA);
+});
+calcHSA();
+
+
+// ==================== 7. YEAR-END TAX MOVES ====================
+function renderYEMoves(){
+  const c = $('ye-container');
+  c.innerHTML = '';
+  YE_MOVES.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.className = 'road-step';
+    div.innerHTML = '<div class="rs-num">' + (i+1) + '</div>' +
+      '<div class="rs-week">' + m.month + '</div>' +
+      '<div class="rs-title">' + m.n + '</div>' +
+      '<div style="font-size:12px;color:var(--gold);font-weight:800;margin-top:6px;">Approx savings: ' + m.savings + '</div>' +
+      '<div class="rs-detail">' + m.detail + (m.cpa ? '<div style="margin-top:10px;padding:8px 12px;background:rgba(245,158,11,0.10);border-left:3px solid var(--orange);border-radius:4px;font-size:12px;color:var(--floral);">⚠ Talk to your CPA before executing this move.</div>' : '') + '</div>';
+    div.addEventListener('click', () => { div.classList.toggle('open'); sendHeight(); });
+    c.appendChild(div);
+  });
+}
+renderYEMoves();
+
+
+// ==================== 8. ASK THE AI TWIN ====================
+const AVATAR_B64 = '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';
+document.getElementById('twin-avatar-img').src = 'data:image/jpeg;base64,' + AVATAR_B64;
+
+const lessonFAQ = [
+  {
+    keys: ['s-corp', 's corp', 's-corporation', 's corporation', 'election', 'self-employment tax', 'self employment tax', 'when elect'],
+    answer: `An S-Corp election makes financial sense once your LLC's net self-employment income clears roughly $40K to $50K and trends upward. Below that, payroll administration and the extra tax return wipe out the savings.\n\n**How the math works:**\n\nAs a default single-member LLC, all net income is subject to 15.3% self-employment tax (Social Security + Medicare) up to the wage base (~$174,900 in 2026), then 2.9% Medicare above. With an S-Corp election (Form 2553), you pay yourself a "reasonable salary" via W-2 and take the rest of the profit as a distribution. The distribution portion is **not** subject to SE tax.\n\n**Net savings at typical income levels (after payroll admin + extra CPA fees):**\n- $80K net SE: roughly $3K–$6K/year\n- $150K net SE: roughly $10K–$14K/year\n- $250K net SE: roughly $18K–$22K/year\n\n**The reasonable salary requirement:**\n\nThe IRS expects the salary to reflect what comparable work pays in the market. The defensible range for a strategic seller / coach is typically 30% to 60% of net profit. Pay too little salary (e.g., $20K on $200K of profit) and you flag for audit.\n\n**Timing:**\n\nFile Form 2553 within 75 days of the start of the tax year (or within 2.5 months of LLC formation) for the election to take effect that year. The election is reversible if your income drops.\n\nUse the S-Corp Election Modeler tab to run the math at your specific income level. Then take those numbers to your CPA.`
+  },
+  {
+    keys: ['deduct', 'deduction', 'write off', 'business expenses', 'what can i deduct'],
+    answer: `The biggest deductions for a strategic seller running an LLC fall in these categories:\n\n**The top earners:**\n\n1. **Retirement contributions** — Solo 401k allows up to ~$70K/year combined (employee + employer) in 2026. The single largest line item for most LLC owners.\n\n2. **Self-employed health insurance + HSA** — Above-the-line premium deduction (any age) + HSA contributions ($4,400 self / $8,750 family in 2026) compounding tax-free. Triple tax advantage.\n\n3. **Home office** — Simplified method gives $5/sq ft up to $1,500. Actual method (% of utilities, rent/mortgage interest, insurance) usually yields more for high-cost-of-living areas.\n\n4. **Professional development** — Books, courses, masterminds, coaching, conferences. Direct business relationship is the test.\n\n5. **Software + technology** — CRM, design tools, AI subscriptions, writing tools, equipment under Section 179.\n\n6. **Business travel + meals** — Travel for business purposes (conferences, client meetings) fully deductible. Meals are 50% deductible. Entertainment is NOT deductible post-2017 TCJA.\n\n7. **Vehicle business use** — Standard mileage ($0.70/mi for 2026 est.) or actual expense method. Requires a contemporaneous mileage log.\n\n**Use the Deduction Master List tab** to walk through all 27 categories with documentation requirements and audit watchpoints flagged for each one. Running total updates as you check items.\n\n**The cardinal rule:** every deduction must be ordinary, necessary, and documented. A deduction without substantiation is a deduction at risk in an audit.`
+  },
+  {
+    keys: ['solo 401k', 'solo401k', 'sep-ira', 'sep ira', 'retirement', 'which plan', 'roth'],
+    answer: `For most strategic sellers running an LLC with side income, the Solo 401k wins on every dimension except setup simplicity:\n\n**Solo 401k (recommended):**\n- 2026 limit: ~$70K combined (employee deferral ~$24K + employer 25% of net SE income, up to combined cap)\n- $77.5K if you're age 50+\n- Roth option available for the employee deferral piece\n- Loan capability (up to 50% of plan assets, max $50K)\n- Setup deadline: December 31 of the year you want to contribute for\n- Contribution deadline: tax filing deadline (including extensions)\n- Filing: Form 5500-EZ required once plan assets exceed $250K\n\n**SEP-IRA (simpler but tighter):**\n- 2026 limit: ~$70K (capped at 25% of net SE income, whichever is lower)\n- Employer contribution only — no employee deferral\n- No Roth option\n- No loan capability\n- Setup deadline: up to tax filing deadline (including extensions) for the prior year\n- No annual filing requirement\n\n**When SEP-IRA beats Solo 401k:**\n- You're making the contribution decision in March for the prior tax year (Solo 401k deadline already passed)\n- You want zero ongoing admin\n- Your CPA is more familiar with SEP-IRA mechanics\n\n**When Solo 401k beats SEP-IRA:**\n- Your net SE income is below ~$95K (the employee deferral piece gives you more headroom)\n- You want Roth tax diversification\n- You want loan capability against the plan\n\nFor 80%+ of strategic sellers, Solo 401k is the right call. Use the Retirement Plan Selector tab to model the max contribution at your specific income and age.`
+  },
+  {
+    keys: ['cpa', 'tax preparer', 'accountant', 'first meeting', 'how to choose'],
+    answer: `Finding the right CPA is the highest-leverage decision in this entire lesson. A strategic CPA pays for themselves many times over. A generalist tax-prep service does not.\n\n**What to look for:**\n\n1. **Works with at least 10–20 clients in similar income brackets and business structures.** Specialization matters. A CPA who mostly serves W-2 individuals and a few small contractors is not the right fit for an LLC owner with $50K-$300K of side income.\n\n2. **Runs quarterly meetings, not just annual filings.** The tax strategy lives in the quarterly review, not in March. If they only show up at filing time, they are a tax preparer, not a strategic CPA.\n\n3. **Responds in under 24 hours during tax season.** Test this in the consultation phase. Email them a question. See how fast you hear back.\n\n4. **Pushes back on bad ideas.** A CPA who executes whatever you ask without flagging risk is missing the value-add. You want someone willing to say "that's not the right move, here's why."\n\n5. **Has a clear fee structure.** $1,500 to $4,000/year is the typical range for a strategic seller with side income. Some CPAs run flat-fee retainer models with quarterly meetings included. Others run hourly. Either works.\n\n**Where to find one:**\n- Referrals from your financial advisor, attorney, or peer LLC owners\n- The AICPA's Personal Financial Planning section directory\n- Local business networking groups\n- LinkedIn search ("CPA" + "small business" + your city)\n\n**Your first meeting should produce:**\n1. A clear picture of your current deduction landscape\n2. A quarterly estimated tax payment schedule\n3. A written recommendation on the S-Corp election and retirement plan choice\n\nIf the first meeting doesn't produce those three things, you have the wrong CPA. Interview two or three before committing.`
+  },
+  {
+    keys: ['quarterly', 'estimated tax', '1040-es', 'underpayment', 'safe harbor'],
+    answer: `Quarterly estimated tax payments are the IRS's way of collecting tax on income that isn't subject to withholding. For an LLC owner with side income, this typically means your business profit.\n\n**The deadlines:**\n- Q1: April 15 (covering income from Jan 1 to Mar 31)\n- Q2: June 15 (covering Apr 1 to May 31)\n- Q3: September 15 (covering Jun 1 to Aug 31)\n- Q4: January 15 of the following year (covering Sep 1 to Dec 31)\n\n**How to pay:**\n- Form 1040-ES (paper voucher) or IRS Direct Pay (electronic, free)\n- Your CPA or bookkeeping software (QuickBooks, Wave) can generate the payment amounts each quarter\n\n**Safe harbor rules:** You avoid the underpayment penalty if you pay either:\n- 90% of the current year's total tax liability through withholding + estimated payments, OR\n- 110% of the prior year's total tax (100% if prior-year AGI was under $150K)\n\nThe second safe harbor is the easier one to satisfy because it's a known number. Most CPAs build the quarterly schedule around it.\n\n**When you don't need quarterly payments:**\n\nIf your W-2 withholding is sufficient to cover your total expected tax liability (yours plus your side business), you can skip quarterly estimated payments. Many strategic sellers increase their W-2 withholding (via Form W-4 update) instead of making quarterly payments, because W-2 withholding is treated by the IRS as evenly distributed across the year regardless of when it actually happened.\n\nUse the Quarterly Estimated Tax Planner tab to model your specific situation and see whether quarterly payments are required and at what level.`
+  },
+  {
+    keys: ['qbi', 'section 199a', 'qualified business income', '20%', '20 percent'],
+    answer: `The Qualified Business Income deduction (Section 199A) is a 20% deduction on qualified pass-through business income. It came in with the 2017 tax reform and is one of the most valuable benefits available to LLC owners that W-2 employees do not get.\n\n**The mechanics:**\n\nFor a single-member LLC owner with $80K of net business income, the QBI deduction is worth $16K of reduced taxable income. At a 32% federal bracket, that's roughly $5K in cash tax savings.\n\n**The thresholds (for 2026, estimates):**\n- $197,300 single / $394,600 MFJ — the deduction is automatic below this taxable income level\n- $197,300 to $247,300 single / $394,600 to $494,600 MFJ — phase-out range for specified service businesses (SSTBs)\n- Above the phase-out range — SSTBs lose the deduction entirely; non-SSTBs are subject to W-2 wage / qualified property limits\n\n**SSTB matters for strategic sellers:**\n\n"Specified service trades or businesses" include consulting, financial advice, athletics, performing arts, and several others. A strategic seller doing pure coaching is typically classified as an SSTB, which means the phase-out hits faster at higher income levels.\n\n**The strategic implication:**\n\nIf you're an SSTB near the phase-out threshold, additional retirement contributions or charitable bunching can pull your taxable income back under the threshold and restore the QBI deduction. This is why the QBI phase-out is one of the year-end planning moves to watch (see the Year-End Tax Moves tab).\n\nUse the Effective Tax Rate Calculator tab to see your QBI deduction at your specific income level. The calculator automatically applies the phase-out math for an SSTB.`
+  }
+];
+
+function findAnswer(q){
+  const lower = q.toLowerCase();
+  for (const item of lessonFAQ){
+    if (item.keys.some(k => lower.includes(k))) return item.answer;
+  }
+  return null;
+}
+
+function addMessage(role, text){
+  const wrap = $('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if (role === 'twin'){
+    d.innerHTML = '<div class="msg-meta">AI TWIN</div>' + renderMarkdownLite(text);
+  } else {
+    d.textContent = text;
+  }
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function addClaudeHandoff(question){
+  const wrap = $('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'msg twin';
+  const claudeURL = 'https://claude.ai/new?q=' + encodeURIComponent(
+    "I'm working through Lesson 9 of The Purposeful Performer's Learning Path 5, called 'Pay Yourself Before the IRS: The LLC Tax Strategy Playbook.' " +
+    "It covers the four pillars of LLC tax strategy: deductions (home office, professional development, software, vehicle, travel, meals), the QBI deduction (Section 199A), the S-Corp election timing and reasonable-salary math, retirement contributions through Solo 401k and SEP-IRA, self-employed health insurance and HSA stacking, the hobby loss rule, quarterly estimated tax payments, year-end tax planning moves, and working with a CPA effectively. " +
+    "My question: " + question
+  );
+  d.innerHTML = '<div class="msg-meta">AI TWIN</div>' +
+    'That question goes a little beyond what this Twin is scoped to answer (Lesson 9 only).' +
+    '<br><br>Want a deeper answer? I\'ll hand you off to Claude with the lesson context pre-loaded.' +
+    '<br><br><a href="' + claudeURL + '" target="_blank" rel="noopener" style="display:inline-block;background:var(--gold);color:var(--dark);padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;">Ask Claude →</a>' +
+    '<span style="font-size:12px;color:var(--muted);margin-left:8px;">(free, sign-in required)</span>';
+  wrap.appendChild(d);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function submitChat(q){
+  if (!q || !q.trim()) return;
+  addMessage('user', q.trim());
+  $('chat-input').value = '';
+  setTimeout(() => {
+    const ans = findAnswer(q);
+    if (ans) addMessage('twin', ans);
+    else addClaudeHandoff(q);
+  }, 400);
+}
+
+$('chat-send').addEventListener('click', () => { submitChat($('chat-input').value); });
+$('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitChat(e.target.value); });
+document.querySelectorAll('#suggested button').forEach(b => {
+  b.addEventListener('click', () => submitChat(b.textContent));
+});
+
+// ==================== POST-MESSAGE HEIGHT ====================
+window.addEventListener('load', sendHeight);
+window.addEventListener('resize', sendHeight);
+new MutationObserver(sendHeight).observe(document.body, { childList: true, subtree: true, attributes: true });
+
+</script>
+</body>
+</html>
